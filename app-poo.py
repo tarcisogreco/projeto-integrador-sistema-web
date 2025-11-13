@@ -5,6 +5,12 @@ import requests
 
 st.set_page_config(page_title="Balanço de Energia ONS", layout="wide")
 
+# Autenticação simples (exemplo). Troque/integre com seu provedor real quando necessário.
+# Formato: {'usuario': 'senha'} — aqui apenas para demo/local.
+CREDENTIALS = {
+    'admin': 'senha123'
+}
+
 @st.cache_data
 def carregar_dados():
     url_csv = "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2023.csv"
@@ -113,5 +119,34 @@ class BalancoEnergiaApp:
             graficos.grafico_barras_balanco(values, sigla_desejada)
 
 if __name__ == "__main__":
-    app = BalancoEnergiaApp()
-    app.run()
+    # Fluxo de autenticação simples via sidebar.
+    st.sidebar.title("Acesso")
+
+    # Mostrar botão de logout se já autenticado
+    if st.session_state.get('authenticated'):
+        st.sidebar.write(f"Conectado como: {st.session_state.get('username')}")
+        if st.sidebar.button("Sair"):
+            st.session_state.pop('authenticated', None)
+            st.session_state.pop('username', None)
+            st.experimental_rerun()
+
+    # Se já autenticado, criar e rodar a app
+    if st.session_state.get('authenticated'):
+        app = BalancoEnergiaApp()
+        app.run()
+    else:
+        # Formulário de login
+        st.sidebar.subheader("Entrar")
+        username = st.sidebar.text_input("Usuário")
+        password = st.sidebar.text_input("Senha", type="password")
+        if st.sidebar.button("Entrar"):
+            if username in CREDENTIALS and CREDENTIALS[username] == password:
+                st.session_state['authenticated'] = True
+                st.session_state['username'] = username
+                st.experimental_rerun()
+            else:
+                st.sidebar.error("Credenciais incorretas")
+
+        # Mensagem de acesso restrito na página principal
+        st.title("Acesso restrito")
+        st.write("Faça login usando o painel lateral para visualizar a aplicação.")

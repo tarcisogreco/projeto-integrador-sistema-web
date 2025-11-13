@@ -1,0 +1,11 @@
+# Arquivos gerados em tempo de execução
+dados.csv
+
+# Virtual environment
+.venv/
+
+# Editor/OS files
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
