@@ -1,5 +1,7 @@
 # Arquivos gerados em tempo de execução
 dados.csv
+users.json
+config.yaml
 
 # Virtual environment
 .venv/
